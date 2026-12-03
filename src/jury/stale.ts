@@ -3,7 +3,7 @@
  * initialisation and updates every 6 h, so a healthy run is 9–15 h old.
  * See requirements R4.
  */
-export const STALE_LIMIT_HOURS = 18;
+export const STALE_LIMIT_HOURS = 24;
 
 /** Hours since the run was initialised, or null if the run time is unknown. */
 export function runAgeHours(runInitUnix: number | null, nowUnix: number): number | null {

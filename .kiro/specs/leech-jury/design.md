@@ -34,5 +34,5 @@ Static site (Vite + TypeScript, no framework). No backend, no key. Deploys to an
 - **One model at a time.** ECMWF (51) and GEFS (31) are not pooled; pooling would weight GEFS by
   its member count, which has no meteorological meaning.
 - **Clamped jar rounding** (R2.2) so 1 of 51 runs shows one jar, not zero.
-- **Stale limit 18 h** (R4) because ECMWF publishes about 8.8 h after initialisation.
+- **Stale limit 24 h** (R4) because ECMWF publishes about 8.8 h after initialisation and runs are sometimes late (16 h old observed).
 - **Past hours** stay visible but cannot be selected.

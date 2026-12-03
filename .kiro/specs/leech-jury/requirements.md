@@ -42,7 +42,7 @@ bell strikes and phone pulses.
 
 ## R4. Staleness
 
-1. IF the model run is older than 18 hours (now minus run time), THEN the system SHALL show a stale
+1. IF the model run is older than 24 hours (now minus run time), THEN the system SHALL show a stale
    banner and silence the bell and the pulses.
    Note: the original brief said 12 h. ECMWF ENS runs publish about 8.8 h after initialisation and
    update every 6 h, so a fresh ECMWF run is routinely 9–15 h old. 18 h flags a missed update.

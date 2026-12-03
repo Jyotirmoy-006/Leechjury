@@ -1,5 +1,7 @@
 # The Leech Jury
 
+**Live:** https://leechjury.vercel.app/ (try https://leechjury.vercel.app/?name=Bergen&mm=5 for a wet forecast)
+
 George Merryweather's 1851 Tempest Prognosticator (12 leeches, 1 bell) refilled with today's
 ensemble weather runs. Pick a place, drag a window on the week grid, set a rain amount, and the
 jury answers "k of N runs". Leeches climb, the bell strikes, and the phone pulses once per jar.
@@ -22,7 +24,7 @@ URL parameters for the demo: `?name=Bergen&mm=5`, `?name=London&lat=51.51&lon=-0
 - Open-Meteo Ensemble API, no key, CORS `*`. Free tier is non-commercial.
 - ECMWF IFS ENS: 51 runs (control + 50). NOAA GEFS: 31 runs (control + 30).
 - Three calls for Ranchi returned in 366–591 ms from a desktop connection.
-- ECMWF runs publish about 8.8 h after initialisation, so the stale limit is 18 h, not 12 h.
+- ECMWF runs publish about 8.8 h after initialisation and are sometimes later (16 h old seen on 3 Dec), so the stale limit is 24 h, not 12 h.
 - Ranchi in December is dry: every run showed 0 mm for the whole week. Use London or Bergen to show rain.
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. ECMWF data CC BY 4.0. NOAA GEFS public domain.
