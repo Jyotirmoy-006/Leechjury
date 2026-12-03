@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Full check before stopping",
+      "trigger": "Stop",
+      "description": "Runs the percent lint, the full test suite and the production build when the agent ends its turn. A failure keeps the agent working.",
+      "action": {
+        "type": "command",
+        "command": "npm run check",
+        "timeout": 300
+      }
+    }
+  ]
+}

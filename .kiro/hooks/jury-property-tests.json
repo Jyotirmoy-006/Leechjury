@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Jury property tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the fast-check property tests when a file in src/jury is saved.",
+      "matcher": "src[\\\\/]jury[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "npx vitest --run src/jury",
+        "timeout": 120
+      }
+    }
+  ]
+}

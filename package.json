@@ -1,0 +1,24 @@
+{
+  "name": "leech-jury",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest --run",
+    "lint:percent": "node scripts/lint-percent.mjs",
+    "check": "npm run lint:percent && npm test && npm run build"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/im-fell-english": "^5.3.0",
+    "@fontsource/im-fell-english-sc": "^5.3.0"
+  }
+}
