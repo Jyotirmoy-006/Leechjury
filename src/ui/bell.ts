@@ -64,6 +64,10 @@ export function strikeBell(pitchHz = 660): void {
   src.start(t0);
 }
 
+export function audioReady(): boolean {
+  return ctx !== null && ctx.state === 'running';
+}
+
 export function canVibrate(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 }

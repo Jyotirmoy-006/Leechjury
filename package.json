@@ -10,9 +10,12 @@
     "preview": "vite preview --host",
     "test": "vitest --run",
     "lint:percent": "node scripts/lint-percent.mjs",
-    "check": "npm run lint:percent && npm test && npm run build"
+    "check": "npm run lint:percent && npm test && npm run build",
+    "test:e2e": "playwright test",
+    "shots": "node scripts/shots.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

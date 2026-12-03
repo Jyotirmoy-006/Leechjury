@@ -4,6 +4,7 @@ import { countJury, jarsFilled, JAR_COUNT, windowTotal, type Run } from './count
 import { inToMm, mmToIn } from './units';
 import { isStale } from './stale';
 import { parseRuns } from './openmeteo';
+import { MAX_MM, MIN_MM, nearestStep, snapThreshold, THRESHOLDS_MM, weekIsDry } from './threshold';
 
 const HOURS = 48;
 const rain = fc.oneof(
@@ -103,6 +104,35 @@ describe('jars', () => {
 
   it('fills no jars when no runs cover the window', () => {
     expect(jarsFilled(0, 0)).toBe(0);
+  });
+});
+
+describe('threshold helpers', () => {
+  it('snaps any amount into range, idempotently', () => {
+    fc.assert(
+      fc.property(fc.double({ noNaN: false }), (mm) => {
+        const s = snapThreshold(mm);
+        expect(s).toBeGreaterThanOrEqual(MIN_MM);
+        expect(s).toBeLessThanOrEqual(MAX_MM);
+        expect(snapThreshold(s)).toBe(s);
+      }),
+    );
+  });
+
+  it('keeps every slider stop as it is, and maps it back to its own index', () => {
+    THRESHOLDS_MM.forEach((t, i) => {
+      expect(snapThreshold(t)).toBe(t);
+      expect(nearestStep(t)).toBe(i);
+    });
+  });
+
+  it('calls a week dry exactly when no run totals 1 mm', () => {
+    fc.assert(
+      fc.property(runsArb, (runs) => {
+        const anyWet = runs.some((r) => r.reduce<number>((a, v) => a + (v ?? 0), 0) >= 1);
+        expect(weekIsDry(runs)).toBe(!anyWet);
+      }),
+    );
   });
 });
 

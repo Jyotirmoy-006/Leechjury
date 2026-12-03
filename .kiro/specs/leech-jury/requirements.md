@@ -64,3 +64,32 @@ bell strikes and phone pulses.
 
 1. The system SHALL state that it is not an official warning, that it has no track record, and that
    the model grid is roughly 25 km.
+
+## R8. Leech motion (added in round 2)
+
+1. WHEN a leech climbs, the system SHALL animate the crawl cycle of *Hirudo medicinalis*: extend the
+   head with the tail sucker fixed, then shorten and pull the tail up (Stern-Tomlinson et al. 1986).
+2. During a climb, neither sucker SHALL move backwards, and the body SHALL stay within its stretch limits.
+3. WHEN a leech reaches its tube, the system SHALL tighten its wire, swing its hammer and ring the bell.
+4. WHEN a leech is released, it SHALL fall back to the floor of its jar, never rising while it falls.
+5. IF the user prefers reduced motion, THEN leeches SHALL move straight to their final positions.
+6. Every jar, leech and numeral SHALL be visible; no jar may hide another.
+
+## R9. Showing every run (added in round 2)
+
+1. The system SHALL show one bar per run, sorted by window total, with the threshold as a line.
+2. WHEN the user drags on that chart, the system SHALL set the threshold to the dragged amount,
+   rounded to 0.1 mm below 2 mm, 0.5 mm below 10 mm and 1 mm above.
+
+## R10. Choosing and sharing (added in round 2)
+
+1. WHEN the user taps one hour and then another within 5 s, the system SHALL select the hours between.
+2. The address bar SHALL hold the place, model, threshold and window, so a copied link reopens them.
+3. Hours that have already ended SHALL NOT be selectable.
+4. On narrow screens, WHEN the main verdict is scrolled out of view, the system SHALL pin a short
+   "k of N runs" summary with 12 jar marks to the bottom of the screen.
+
+## R11. Failure and empty states (added in round 2)
+
+1. IF the forecast request fails, THEN the system SHALL explain the failure and offer "Try again".
+2. IF no run shows 1 mm or more in the whole week, THEN the system SHALL say so and offer wetter places.
