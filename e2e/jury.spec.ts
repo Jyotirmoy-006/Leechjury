@@ -9,7 +9,9 @@ const count = (p: Page) => p.getByTestId('verdict-count');
 const event = (p: Page) => p.getByTestId('verdict-event');
 const climbed = (p: Page) => p.locator('[data-jar][data-climbed="true"]');
 
-async function open(page: Page, query = '') {
+// Most tests pin the amount to 10 mm. At 10 mm the jury's own pick is exactly Sat 2–6 pm:
+// any window that misses one of those hours loses runs.
+async function open(page: Page, query = '?mm=10') {
   await page.goto('/' + query);
   await expect(count(page)).toHaveText(/of \d+ runs|No runs/);
 }
@@ -51,10 +53,13 @@ test.describe('verdict', () => {
     await mockApi(page);
     await open(page);
     await expect(climbed(page)).toHaveCount(11, { timeout: 15_000 });
-    // The opening sequence also strikes once per jar; let it finish first.
-    await expect.poll(() => vibrations(page), { timeout: 15_000 }).toBe(11);
-    await resetVibrations(page);
+    // Before any tap the browser blocks vibration, so the opening climb is silent.
+    await page.waitForTimeout(4000);
+    expect(await vibrations(page)).toBe(0);
     await page.getByTestId('ring').click();
+    // Ring replays the climb: every leech drops first, then 11 climb again.
+    await expect(climbed(page)).toHaveCount(0);
+    await expect(climbed(page)).toHaveCount(11, { timeout: 15_000 });
     await expect.poll(() => vibrations(page), { timeout: 15_000 }).toBe(11);
     await page.waitForTimeout(1500);
     expect(await vibrations(page)).toBe(11);
@@ -157,7 +162,7 @@ test.describe('honesty rules', () => {
     await mockApi(page);
     await open(page);
     await page.getByTestId('mute-toggle').click();
-    await expect(page.getByTestId('mute-toggle')).toHaveText('Bell off');
+    await expect(page.getByTestId('mute-toggle')).toHaveText('Sound off');
     await resetVibrations(page);
     await page.getByTestId('ring').click();
     await page.waitForTimeout(2500);
@@ -179,6 +184,7 @@ test.describe('places and failures', () => {
   test('URL parameters choose the place and rain amount', async ({ page }) => {
     await mockApi(page);
     await open(page, '?name=Bergen&mm=25');
+    // At 25 mm the jury's pick is still Sat 2–6 pm (j >= 12.5 needs all four wet hours).
     await expect(page.getByTestId('place-name')).toContainText('Bergen');
     await expect(count(page)).toHaveText('38 of 51 runs');
   });
@@ -232,6 +238,59 @@ test.describe('new controls', () => {
     await expect(page).toHaveURL(/from=\d+&h=2/);
     await page.reload();
     await expect(event(page)).toContainText('Fri 4 Dec, 10 am to noon');
+  });
+});
+
+test.describe('first impression and review fixes', () => {
+  test('with no settings the jury picks the wettest 4 hours at 1 mm and says so', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/');
+    // At 1 mm, run j needs only two wet Sat hours (2 x 0.5j >= 1 for j >= 1): 50 of 51 runs.
+    // The earliest window holding two of them starts at noon.
+    await expect(count(page)).toHaveText('50 of 51 runs');
+    await expect(event(page)).toContainText('Sat 5 Dec, noon to 4 pm');
+    await expect(page.getByTestId('place-name')).toContainText('Whitby');
+    await expect(page.getByTestId('window-hint')).toBeVisible();
+    await dragHours(page, FRI_10AM, FRI_10AM + 1);
+    await expect(page.getByTestId('window-hint')).toBeHidden();
+  });
+
+  test('holding an arrow key rings once, after the keys settle', async ({ page }) => {
+    await mockApi(page);
+    await open(page);
+    await page.getByTestId('timeline').focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    // Sat 5–9 pm holds one wet hour: 0.5j >= 10 for j >= 20, so 31 runs and round(12 x 31 / 51) = 7 jars.
+    await expect(count(page)).toHaveText('31 of 51 runs');
+    await expect.poll(() => vibrations(page), { timeout: 15_000 }).toBe(7);
+    await page.waitForTimeout(1500);
+    expect(await vibrations(page)).toBe(7);
+  });
+
+  test('changing place keeps the hours you chose', async ({ page }) => {
+    await mockApi(page);
+    await open(page);
+    await dragHours(page, FRI_10AM, FRI_10AM + 1);
+    await page.getByRole('button', { name: 'Bergen', exact: true }).click();
+    await expect(page.getByTestId('place-name')).toContainText('Bergen');
+    await expect(event(page)).toContainText('Fri 4 Dec, 10 am to noon');
+  });
+
+  test('an HTML error page becomes a readable message', async ({ page }) => {
+    await mockApi(page, { failHtml: true });
+    await page.goto('/');
+    await expect(page.getByText('replied with an error page (HTTP 502)')).toBeVisible();
+    expect(await page.locator('body').innerText()).not.toContain('Unexpected token');
+  });
+
+  test('arrow keys move between the two models', async ({ page }) => {
+    await mockApi(page);
+    await open(page);
+    await page.getByRole('radio', { name: /ECMWF/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('radio', { name: /NOAA/ })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('radio', { name: /NOAA/ })).toBeFocused();
+    await expect(count(page)).toHaveText('21 of 31 runs');
   });
 });
 

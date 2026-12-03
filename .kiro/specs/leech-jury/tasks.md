@@ -24,6 +24,17 @@
 - [x] 13. Votes chart with draggable threshold (R9)
 - [x] 14. Two-tap window selection, URL state, pinned verdict on phones (R10)
 - [x] 15. Two-column layout on wide screens, numbered steps, "How the jury works"
-- [ ] 16. Phone test on the Nothing Phone 3a: bell, vibration, touch
-- [ ] 17. Record the demo video (under 3 minutes)
-- [ ] 18. Submit on Devpost with the Kiro write-up (`docs/KIRO.md`)
+## Round 3 (after an independent judge review)
+
+- [x] 16. Ring replays the climb from the floor; the Ring button sits above the fold
+- [x] 17. Whitby default and a window the jury picks itself (`wettestWindow`, property-tested)
+- [x] 18. Pulses wait for user activation; arrow keys ring once after they settle
+- [x] 19. Keep the window across places; readable errors for HTML replies; radio arrow keys
+- [x] 20. Lining figures for numbers; 12-hour rows on phones; a pinned verdict that doesn't wrap
+- [x] 21. Hook `timeout` moved to the hook level (checked against the Kiro docs)
+
+## Still to do
+
+- [ ] 22. Phone test on the Nothing Phone 3a: bell, vibration, touch
+- [ ] 23. Record the demo video (under 3 minutes)
+- [ ] 24. Submit on Devpost with the Kiro write-up (`docs/KIRO.md`)

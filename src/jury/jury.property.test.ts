@@ -5,6 +5,7 @@ import { inToMm, mmToIn } from './units';
 import { isStale } from './stale';
 import { parseRuns } from './openmeteo';
 import { MAX_MM, MIN_MM, nearestStep, snapThreshold, THRESHOLDS_MM, weekIsDry } from './threshold';
+import { firstOpenHour, wettestWindow } from './time';
 
 const HOURS = 48;
 const rain = fc.oneof(
@@ -131,6 +132,28 @@ describe('threshold helpers', () => {
       fc.property(runsArb, (runs) => {
         const anyWet = runs.some((r) => r.reduce<number>((a, v) => a + (v ?? 0), 0) >= 1);
         expect(weekIsDry(runs)).toBe(!anyWet);
+      }),
+    );
+  });
+});
+
+describe('wettestWindow', () => {
+  const times = Array.from({ length: HOURS }, (_, i) => 1_800_000_000 + (i + 1) * 3600);
+  const now = fc.integer({ min: 1_800_000_000 - 7200, max: 1_800_000_000 + HOURS * 3600 });
+
+  it('finds a future window whose count no other future window beats, earliest on ties', () => {
+    fc.assert(
+      fc.property(runsArb, now, fc.double({ min: 0.1, max: 40, noNaN: true }), fc.integer({ min: 1, max: 6 }), (runs, n, t, len) => {
+        const w = wettestWindow(runs, times, n, t, len);
+        const open = firstOpenHour(times, n);
+        let max = 0;
+        let firstAtMax = -1;
+        for (let s = open; s + len <= HOURS; s++) {
+          const k = countJury(runs, s, s + len, t).k;
+          if (k > max) { max = k; firstAtMax = s; }
+        }
+        if (max === 0) expect(w).toBeNull();
+        else expect(w).toEqual([firstAtMax, firstAtMax + len]);
       }),
     );
   });

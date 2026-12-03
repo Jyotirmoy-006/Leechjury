@@ -4,13 +4,13 @@
     {
       "name": "Jury property tests on save",
       "trigger": "PostFileSave",
-      "description": "Runs the fast-check property tests when a file in src/jury is saved.",
-      "matcher": "src[\\\\/]jury[\\\\/]",
+      "description": "Runs the fast-check property tests when a file in src/jury or src/leech is saved.",
+      "matcher": "src[\\\\/](jury|leech)[\\\\/]",
       "action": {
         "type": "command",
-        "command": "npx vitest --run src/jury",
-        "timeout": 120
-      }
+        "command": "npx vitest --run src/jury src/leech"
+      },
+      "timeout": 120
     }
   ]
 }

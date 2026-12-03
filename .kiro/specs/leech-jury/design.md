@@ -33,6 +33,8 @@ Static site (Vite + TypeScript, no framework, no backend, no key). Hosted on Ver
    leech every 420 ms. Each one crawls for 2 s; when it reaches its tube, its hammer swings, the bell
    rings and the phone pulses. A leech already in its tube gives a short push instead (0.45 s).
 5. Stale or muted: leeches still move; bell and pulses do not.
+6. **Ring the jury** first drops every leech (0.75 s), then replays the whole climb. Arrow keys ring
+   once, 450 ms after the last press. Pulses wait for `navigator.userActivation.hasBeenActive`.
 
 ## Leech animation
 
@@ -47,6 +49,10 @@ Static site (Vite + TypeScript, no framework, no backend, no key). Hosted on Ver
   the tab is hidden.
 
 ## Decisions
+
+- **Default view.** Opens on Whitby at 1 mm and picks the earliest 4-hour window with the most runs at
+  or above the amount (`wettestWindow`). The page says the jury chose it; any user choice replaces it.
+  The user's window is kept by local day and hour when the place changes.
 
 - **Two tiers, not a ring in perspective.** A ring of 12 always puts pairs of jars at the same
   x position, so side jars hid each other. The back six stand on a raised drum and clear the front six.

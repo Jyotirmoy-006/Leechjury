@@ -21,6 +21,8 @@ export interface FixtureOptions {
   nullAt?: { run: number; hour: number };
   /** Ensemble endpoint returns an error. */
   fail?: boolean;
+  /** Ensemble endpoint returns an HTML error page, as a proxy might. */
+  failHtml?: boolean;
   /** Every run is dry. */
   dry?: boolean;
 }
@@ -70,6 +72,16 @@ export async function mockApi(page: Page, opt: FixtureOptions = {}): Promise<Cal
   await page.clock.setFixedTime(new Date(NOW));
   await page.addInitScript(() => {
     (window as unknown as { __vib: number }).__vib = 0;
+    // Playwright's own page.evaluate counts as a user gesture, so report activation only after a
+    // real (trusted) pointer or key event, the way a person would trigger it.
+    let acted = false;
+    for (const type of ['pointerdown', 'keydown']) {
+      window.addEventListener(type, (e) => { if (e.isTrusted) acted = true; }, { capture: true });
+    }
+    Object.defineProperty(Navigator.prototype, 'userActivation', {
+      configurable: true,
+      get: () => ({ hasBeenActive: acted, isActive: acted }),
+    });
     Object.defineProperty(Navigator.prototype, 'vibrate', {
       configurable: true,
       value: () => {
@@ -81,6 +93,9 @@ export async function mockApi(page: Page, opt: FixtureOptions = {}): Promise<Cal
   await page.route('https://ensemble-api.open-meteo.com/v1/ensemble?**', (route: Route) => {
     const url = new URL(route.request().url());
     calls.ensemble.push(url);
+    if (opt.failHtml) {
+      return route.fulfill({ status: 502, contentType: 'text/html', body: '<html><body>Bad gateway</body></html>' });
+    }
     if (opt.fail) {
       return route.fulfill({ status: 500, json: { error: true, reason: 'Fixture outage' } });
     }

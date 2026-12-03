@@ -14,6 +14,8 @@
   --brass: #b58d3d;
   --glow: #ffe8a3;
   --radius: 6px;
+  /* IM Fell has old-style figures (a 5 reads as a 3). Numbers that matter use EB Garamond lining figures. */
+  --num-font: 'EB Garamond', Georgia, serif;
   color-scheme: light;
 }
 
@@ -155,6 +157,12 @@ button.link {
 /* ---------- apparatus ---------- */
 .stage { margin: 0 -8px; }
 .apparatus { width: 100%; height: auto; display: block; max-height: 62vh; }
+@media (min-width: 980px) {
+  .apparatus { max-height: calc(100vh - 400px); min-height: 330px; }
+  .masthead h1 { font-size: 2.5rem; }
+  .masthead .sub { margin: 0.2em 0 0.3em; }
+  .count { font-size: 3.1rem; }
+}
 .loading .apparatus { opacity: 0.6; transition: opacity 0.3s; }
 .numeral { font-family: 'IM Fell English SC', serif; font-size: 14px; fill: var(--ink-soft); }
 .inscription { font-family: 'IM Fell English SC', serif; font-size: 13px; letter-spacing: 0.18em; fill: var(--ink-soft); }
@@ -175,11 +183,20 @@ button.link {
 /* ---------- verdict ---------- */
 .verdict { text-align: center; margin-top: -6px; }
 .count {
-  font-family: 'IM Fell English SC', serif;
+  font-family: var(--num-font);
+  font-weight: 600;
+  font-variant-caps: small-caps;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.02em;
   font-size: clamp(2.3rem, 9vw, 3.8rem);
   line-height: 1.02;
 }
-.event { font-size: 1.15rem; text-wrap: balance; }
+.event, .jars-line, .provenance, .thr-value, .votes-label, .tz-note, .day, .tl-head, .grid-note, .banner, .shortfall, .window-hint {
+  font-family: var(--num-font);
+  font-variant-numeric: lining-nums;
+}
+.event { font-size: 1.2rem; text-wrap: balance; }
+.window-hint { font-size: 0.88rem; color: var(--ink-soft); font-style: italic; }
 .jars-line { font-size: 0.92rem; color: var(--ink-soft); margin-top: 2px; }
 .provenance { color: var(--ink-soft); font-size: 0.9rem; font-style: italic; margin-top: 2px; }
 .shortfall, .error-box { color: var(--rust); font-size: 0.92rem; margin-top: 6px; }
@@ -187,7 +204,7 @@ button.link {
   margin: 8px auto 0; max-width: 34em;
   padding: 6px 10px; border: 1px dashed var(--ink-soft); border-radius: 4px; font-size: 0.95rem;
 }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 10px 0 6px; }
 .ring {
   background: var(--ink); color: var(--paper);
   font-family: 'IM Fell English SC', serif; font-size: 1.15rem; letter-spacing: 0.04em;
@@ -224,7 +241,7 @@ input[type='range'] { width: 100%; accent-color: var(--rust); height: 36px; }
 .tl-head .tick-label { border-left: 1px solid var(--ink-soft); padding-left: 2px; white-space: nowrap; overflow: hidden; }
 .timeline { touch-action: none; user-select: none; -webkit-user-select: none; display: grid; gap: 3px; }
 .day { font-size: 0.85rem; align-self: center; white-space: nowrap; }
-.hours { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; }
+.hours { position: relative; display: grid; grid-template-columns: repeat(var(--per-row, 24), 1fr); gap: 1px; }
 .cell {
   position: relative; height: 32px;
   background: rgba(255, 255, 255, 0.42);
@@ -265,9 +282,9 @@ footer {
   html, body { font-size: 16px; }
   #app { padding: 10px 10px 32px; }
   .stage { margin: 0 -10px; }
-  .tl-head, .row { grid-template-columns: 3.9em 1fr; }
-  .tl-head { grid-template-columns: 3.9em repeat(4, 1fr); }
-  .cell { height: 30px; }
+  .tl-head, .row { grid-template-columns: 5.6em 1fr; }
+  .tl-head { grid-template-columns: 5.6em repeat(4, 1fr); }
+  .cell { height: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -281,11 +298,14 @@ footer {
   display: flex; align-items: center; gap: 10px;
   background: var(--ink); color: var(--paper);
   border-radius: 999px; padding: 6px 16px; min-height: 44px;
-  font-family: 'IM Fell English SC', serif; font-size: 1.05rem;
+  font-family: var(--num-font); font-weight: 600; font-variant-numeric: lining-nums; font-size: 1rem;
+  white-space: nowrap;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); z-index: 10;
 }
 .mini-verdict[hidden] { display: none; }
 .mini-jars { display: inline-flex; gap: 3px; }
 .mini-jars i { width: 7px; height: 12px; border: 1px solid var(--paper); border-radius: 2px 2px 3px 3px; }
-.mini-jars i.on { background: var(--stripe); }
+.mini-jars i { opacity: 0.45; }
+.mini-jars i.on { background: var(--stripe); opacity: 1; }
+@media (max-width: 979px) { #app { padding-bottom: 84px; } }
 @media (min-width: 980px) { .mini-verdict { display: none !important; } }

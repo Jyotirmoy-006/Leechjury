@@ -56,6 +56,17 @@ export function parseRuns(hourly: Record<string, unknown>, suffix: string): Run[
 
 const BASE = 'https://ensemble-api.open-meteo.com';
 
+/** Parse JSON, turning HTML error pages and bad bodies into a readable error. */
+async function readJson<T>(res: Response): Promise<T> {
+  const type = res.headers.get('content-type') ?? '';
+  if (!type.includes('json')) throw new Error(`The forecast service replied with an error page (HTTP ${res.status})`);
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new Error(`The forecast service sent an unreadable reply (HTTP ${res.status})`);
+  }
+}
+
 export async function fetchRunInit(model: ModelInfo, signal?: AbortSignal): Promise<number | null> {
   try {
     const res = await fetch(`${BASE}/data/${model.suffix}/static/meta.json`, { signal });
@@ -88,7 +99,7 @@ export async function fetchForecast(
     fetch(`${BASE}/v1/ensemble?${params}`, { signal }),
     fetchRunInit(model, signal),
   ]);
-  const body = (await res.json()) as EnsembleResponse;
+  const body = await readJson<EnsembleResponse>(res);
   if (!res.ok || body.error || !body.hourly) {
     throw new Error(body.reason ?? `Forecast request failed (HTTP ${res.status})`);
   }

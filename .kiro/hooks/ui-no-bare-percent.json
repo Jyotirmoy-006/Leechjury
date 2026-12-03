@@ -4,13 +4,13 @@
     {
       "name": "No bare percent in UI",
       "trigger": "PostFileSave",
-      "description": "Fails if any file in src/ui contains a % character (risk-communication rule).",
+      "description": "Fails if any file in src/ui contains a % character (risk-communication rule). The browser tests separately check the rendered page.",
       "matcher": "src[\\\\/]ui[\\\\/]",
       "action": {
         "type": "command",
-        "command": "node scripts/lint-percent.mjs",
-        "timeout": 30
-      }
+        "command": "node scripts/lint-percent.mjs"
+      },
+      "timeout": 30
     }
   ]
 }

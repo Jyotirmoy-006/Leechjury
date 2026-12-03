@@ -55,10 +55,49 @@ export function formatRunTimeUtc(unix: number): string {
   return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${hh}:${mm} UTC`;
 }
 
+/** Grid ticks: every 6 hours on a 24-hour row, every 3 on a 12-hour row. */
+export function isTickHour(hour: number, perRow: number): boolean {
+  return hour % (perRow === 12 ? 3 : 6) === 0;
+}
+
 /** Index of the first hour that has not yet ended. */
 export function firstOpenHour(times: ReadonlyArray<number>, nowUnix: number): number {
   const i = times.findIndex((t) => t > nowUnix);
   return i === -1 ? times.length : i;
+}
+
+/**
+ * The future window of `length` hours where the most runs reach `thresholdMm`.
+ * Ties go to the earliest. Returns null when no run reaches it in any window.
+ */
+export function wettestWindow(
+  runs: ReadonlyArray<ReadonlyArray<number | null>>,
+  times: ReadonlyArray<number>,
+  nowUnix: number,
+  thresholdMm: number,
+  length = 4,
+): [number, number] | null {
+  const from = firstOpenHour(times, nowUnix);
+  let best: [number, number] | null = null;
+  let bestK = 0;
+  for (let s = from; s + length <= times.length; s++) {
+    let k = 0;
+    for (const r of runs) {
+      let sum = 0;
+      let ok = true;
+      for (let i = s; i < s + length; i++) {
+        const v = r[i];
+        if (v === null || v === undefined) { ok = false; break; }
+        sum += v;
+      }
+      if (ok && sum + 1e-6 >= thresholdMm) k++;
+    }
+    if (k > bestK) {
+      bestK = k;
+      best = [s, s + length];
+    }
+  }
+  return best;
 }
 
 /**

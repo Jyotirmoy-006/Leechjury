@@ -72,6 +72,12 @@ export function canVibrate(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 }
 
+/** True once the user has tapped or typed; browsers block vibration before that. */
+function userHasActed(): boolean {
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  return ua ? ua.hasBeenActive : ctx !== null;
+}
+
 export function pulse(ms = 120): void {
-  if (canVibrate()) navigator.vibrate(ms);
+  if (canVibrate() && userHasActed()) navigator.vibrate(ms);
 }

@@ -45,7 +45,8 @@ bell strikes and phone pulses.
 1. IF the model run is older than 24 hours (now minus run time), THEN the system SHALL show a stale
    banner and silence the bell and the pulses.
    Note: the original brief said 12 h. ECMWF ENS runs publish about 8.8 h after initialisation and
-   update every 6 h, so a fresh ECMWF run is routinely 9–15 h old. 18 h flags a missed update.
+   update every 6 h, but late runs happen: on 3 Dec 2026 the newest ECMWF run was 16 h old. 24 h flags
+   a forecast that is a full day behind.
 2. IF the run time is unknown, THEN the system SHALL treat the run as stale.
 
 ## R5. Missing runs
@@ -93,3 +94,12 @@ bell strikes and phone pulses.
 
 1. IF the forecast request fails, THEN the system SHALL explain the failure and offer "Try again".
 2. IF no run shows 1 mm or more in the whole week, THEN the system SHALL say so and offer wetter places.
+
+## R12. First impression (added in round 3, after the judge review)
+
+1. WHEN the page opens with no settings, the system SHALL show Whitby at 1 mm and choose the earliest
+   4-hour future window with the most runs at or above 1 mm, and SHALL say that the jury chose it.
+2. WHEN the user presses Ring the jury, every leech SHALL drop to its floor and the climb SHALL replay.
+3. The system SHALL NOT call `navigator.vibrate` before the user has tapped or pressed a key.
+4. WHEN the user moves the window with arrow keys, the system SHALL ring once, after the keys settle.
+5. WHEN the user changes place, the system SHALL keep their window (same local day offset and hour).

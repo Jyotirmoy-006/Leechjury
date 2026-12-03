@@ -91,6 +91,7 @@ export interface Apparatus {
   readonly fillOrder: ReadonlyArray<number>;
   /** Milliseconds from setJar(..., true, true) to onTop. */
   readonly climbMs: number;
+  readonly fallMs: number;
   readonly tugMs: number;
 }
 
@@ -182,7 +183,7 @@ export function createApparatus(): Apparatus {
   // Hammers drawn back to front so the near ones overlap.
   [...hammers.children].sort((a, b) => Number(a.querySelector('line')!.getAttribute('y1')) - Number(b.querySelector('line')!.getAttribute('y1'))).forEach((n) => hammers.appendChild(n));
 
-  const fillOrder = layout
+  const fillOrder: number[] = layout
     .map((p, i) => ({ i, row: p.row, d: Math.abs(p.x - CX) }))
     .sort((a, b) => (a.row === b.row ? a.d - b.d : a.row === 'front' ? -1 : 1))
     .map((o) => o.i);
@@ -294,6 +295,7 @@ export function createApparatus(): Apparatus {
     svg,
     fillOrder,
     climbMs: CLIMB_MS,
+    fallMs: FALL_MS,
     tugMs: TUG_MS,
     setJar(i, climbed, animate = false, onTop) {
       const j = jars[i];

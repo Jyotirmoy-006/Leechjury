@@ -3,17 +3,19 @@ import { MODELS, modelById, type ModelInfo } from '../jury/models';
 import { fetchForecast, searchPlaces, type Forecast, type Place } from '../jury/openmeteo';
 import { isStale, runAgeHours, STALE_LIMIT_HOURS } from '../jury/stale';
 import { THRESHOLDS_MM, nearestStep, snapThreshold, weekIsDry } from '../jury/threshold';
-import { defaultWindow, firstOpenHour, formatRunTimeUtc, formatWindow, hourStart } from '../jury/time';
+import { defaultWindow, firstOpenHour, formatRunTimeUtc, formatWindow, hourStart, localParts, wettestWindow } from '../jury/time';
 import { formatRain, type Unit } from '../jury/units';
 import { createApparatus } from './apparatus';
 import { canVibrate, pulse, strikeBell, unlockAudio } from './bell';
 import { createTimeline } from './timeline';
 import { createVotes } from './votes';
 
-const DEFAULT_MM = 10;
+/** 1 mm in 4 hours: "will it rain on my harvest at all?" */
+const DEFAULT_MM = 1;
 const STEP_MS = 420;
 
 const PRESETS: Place[] = [
+  { name: 'Whitby', detail: 'North Yorkshire, England', lat: 54.4858, lon: -0.6206 },
   { name: 'Ranchi', detail: 'Jharkhand, India', lat: 23.3432, lon: 85.3094 },
   { name: 'Mumbai', detail: 'Maharashtra, India', lat: 19.0728, lon: 72.8826 },
   { name: 'London', detail: 'England, United Kingdom', lat: 51.5085, lon: -0.1257 },
@@ -56,6 +58,10 @@ export function mountApp(root: HTMLElement): void {
     muted: false,
   };
   let pendingWindow: { from: number; hours: number } | null = null;
+  /** Window kept by local clock when the place changes: days from today, start hour, length. */
+  let keepWindow: { day: number; hour: number; hours: number } | null = null;
+  /** True while the window is the one the jury picked, not the user. */
+  let autoWindow = false;
 
   // ---------- elements ----------
   const apparatus = createApparatus();
@@ -73,6 +79,13 @@ export function mountApp(root: HTMLElement): void {
     const b = h('button', { type: 'button' }, h('b', { textContent: m.name.split(' ')[0] }), ` ${m.expectedRuns} runs`);
     b.setAttribute('role', 'radio');
     b.onclick = () => chooseModel(m.id);
+    b.onkeydown = (ev: KeyboardEvent) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+      ev.preventDefault();
+      const other = MODELS[(MODELS.indexOf(m) + 1) === MODELS.length ? 0 : MODELS.indexOf(m) + 1];
+      chooseModel(other.id);
+      modelButtons[MODELS.indexOf(other)].focus();
+    };
     modelBar.append(b);
     return b;
   });
@@ -84,14 +97,13 @@ export function mountApp(root: HTMLElement): void {
   const provenance = tid(h('div', { className: 'provenance' }), 'provenance');
   const shortfall = tid(h('div', { className: 'shortfall', hidden: true }), 'shortfall');
   const dryHint = tid(h('div', { className: 'dry-hint', hidden: true }), 'dry-hint');
+  const windowHint = tid(h('div', { className: 'window-hint', hidden: true }), 'window-hint');
   const errorBox = h('div', { className: 'error-box', hidden: true });
   const live = h('div', { className: 'sr-only', ariaLive: 'polite' });
   // Pinned summary for phones, shown while the main verdict is scrolled away.
   const miniCount = h('b');
   const miniJars = h('span', { className: 'mini-jars', ariaHidden: 'true' });
   const mini = tid(h('button', { type: 'button', className: 'mini-verdict', hidden: true, onclick: () => verdictBox.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, miniJars, miniCount), 'mini-verdict');
-  const verdictBox = h('div', { className: 'verdict' }, count, event, jarsLine, provenance, shortfall, dryHint, errorBox, live);
-
   const threshold = h('input', { type: 'range', min: '0', max: String(THRESHOLDS_MM.length - 1), step: '1', id: 'threshold', ariaLabel: 'Rain amount' });
   const thresholdLabel = h('output', { className: 'thr-value' });
   thresholdLabel.htmlFor.value = 'threshold';
@@ -100,10 +112,12 @@ export function mountApp(root: HTMLElement): void {
   const shareBtn = h('button', { type: 'button', className: 'small', textContent: 'Copy link' });
   const ringBtn = tid(h('button', { type: 'button', className: 'ring', textContent: 'Ring the jury', title: 'Replay the verdict with the bell and phone pulses' }), 'ring');
   const tzNote = h('span', { className: 'tz-note' });
+  const actions = h('div', { className: 'actions' }, ringBtn, h('div', { className: 'small-btns' }, unitBtn, muteBtn, shareBtn));
+  const verdictBox = h('div', { className: 'verdict' }, count, event, actions, windowHint, jarsLine, provenance, shortfall, dryHint, errorBox, live);
 
   const timeline = createTimeline({
-    onInput: (s, e) => { state.start = s; state.end = e; update(false); },
-    onCommit: (s, e) => { state.start = s; state.end = e; update(true); },
+    onInput: (s, e) => { state.start = s; state.end = e; autoWindow = false; update(false); },
+    onCommit: (s, e) => { state.start = s; state.end = e; autoWindow = false; update(true); },
   });
   const votes = createVotes((mm, final) => {
     state.mm = snapThreshold(mm);
@@ -113,9 +127,9 @@ export function mountApp(root: HTMLElement): void {
   const how = h('details', { className: 'how' },
     h('summary', { textContent: 'How the jury works' }),
     h('ol', {},
-      h('li', { textContent: 'In 1851 George Merryweather of Whitby kept twelve leeches in pint bottles round a bell. A leech that climbed into its tube tripped a whalebone and struck the bell. More strikes meant a storm was more likely. He called them his "jury of philosophical councillors".' }),
+      h('li', { textContent: 'In 1851 George Merryweather of Whitby kept twelve leeches in pint bottles round a bell. A leech that climbed into its tube tripped a whalebone and struck the bell. More strikes meant a storm was more likely. He called them his \u201cjury of philosophical councillors\u201d.' }),
       h('li', { textContent: 'Today\u2019s weather centres run the same forecast many times with slightly different starting conditions. ECMWF runs it 51 times, NOAA 31 times. Each run is one juror.' }),
-      h('li', { textContent: 'You choose the hours and the amount of rain that matters to you. The jury counts how many runs reach it. Each jar stands for one twelfth of the runs, so the leeches, the bell and your phone all say the same number.' }),
+      h('li', { textContent: 'You choose the hours and the amount of rain that matters to you. The jury counts how many runs reach it. Each jar stands for one twelfth of the runs. The bell strikes once for each jar whose leech climbs, and your phone (Android) pulses with it. The exact count is always written underneath.' }),
       h('li', { textContent: 'A count of runs is not a promise. If 8 of 51 runs show heavy rain, heavy rain is possible but most runs disagree. The runs share the same model errors, and the grid is about 25 km across.' }),
     ),
   );
@@ -132,7 +146,6 @@ export function mountApp(root: HTMLElement): void {
         banner,
         h('div', { className: 'stage' }, apparatus.svg),
         verdictBox,
-        h('div', { className: 'actions' }, ringBtn, h('div', { className: 'small-btns' }, unitBtn, muteBtn, shareBtn)),
       ),
       h('section', { className: 'panel' },
         h('div', { className: 'card' },
@@ -181,7 +194,7 @@ export function mountApp(root: HTMLElement): void {
   threshold.addEventListener('change', () => { state.mm = THRESHOLDS_MM[Number(threshold.value)]; update(true); });
   unitBtn.onclick = () => { state.unit = state.unit === 'mm' ? 'in' : 'mm'; update(false); };
   muteBtn.onclick = () => { state.muted = !state.muted; update(false); };
-  ringBtn.onclick = () => update(true);
+  ringBtn.onclick = () => update(true, true);
   shareBtn.onclick = async () => {
     const url = location.href;
     try {
@@ -207,15 +220,18 @@ export function mountApp(root: HTMLElement): void {
     apparatus.cancelPending();
   }
 
-  function update(ring: boolean) {
+  function update(ring: boolean, replay = false) {
+    if (ring) windowHint.hidden = !autoWindow;
     const f = state.forecast;
     const mm = state.mm;
     threshold.value = String(nearestStep(mm));
     thresholdLabel.textContent = formatRain(mm, state.unit);
     unitBtn.textContent = state.unit === 'mm' ? 'Show inches' : 'Show mm';
-    muteBtn.textContent = state.muted ? 'Bell off' : 'Bell on';
-    muteBtn.setAttribute('aria-pressed', String(state.muted));
-    modelButtons.forEach((b, i) => b.setAttribute('aria-checked', String(MODELS[i] === state.model)));
+    muteBtn.textContent = state.muted ? 'Sound off' : 'Sound on';
+    modelButtons.forEach((b, i) => {
+      b.setAttribute('aria-checked', String(MODELS[i] === state.model));
+      b.tabIndex = MODELS[i] === state.model ? 0 : -1;
+    });
     placeName.textContent = `${state.place.name}${state.place.detail ? ', ' + state.place.detail : ''}`;
     if (!f) return;
 
@@ -229,6 +245,7 @@ export function mountApp(root: HTMLElement): void {
 
     count.textContent = v.n === 0 ? 'No runs cover this window' : `${v.k} of ${v.n} runs`;
     event.textContent = `show at least ${formatRain(mm, state.unit)} of rain, ${windowText}`;
+    windowHint.textContent = 'The jury picked the 4 hours the most runs flag this week. Choose your own hours in step 2.';
     jarsLine.textContent = v.n === 0 ? '' : `${jars} of ${JAR_COUNT} leeches climb. Each jar stands for about ${(v.n / JAR_COUNT).toFixed(1)} runs.`;
     provenance.textContent = f.runInit === null
       ? `${f.model.name}. Run time unknown.`
@@ -263,13 +280,15 @@ export function mountApp(root: HTMLElement): void {
     apparatus.svg.setAttribute('aria-label', `${jars} of ${JAR_COUNT} leeches have climbed: ${count.textContent} ${event.textContent}`);
     if (ring) live.textContent = `${count.textContent} ${event.textContent}`;
     syncUrl(f);
-    animate(jars, ring, ring && !stale && !state.muted);
+    animate(jars, ring, ring && !stale && !state.muted, replay);
   }
 
-  function animate(jars: number, play: boolean, sound: boolean) {
+  function animate(jars: number, play: boolean, sound: boolean, replay = false) {
     cancelSequence();
     const order = apparatus.fillOrder;
-    order.forEach((jar, step) => { if (step >= jars) apparatus.setJar(jar, false, true); });
+    // Replay: every leech drops to the floor first, then the jury climbs again.
+    order.forEach((jar, step) => { if (replay || step >= jars) apparatus.setJar(jar, false, true); });
+    const delay = replay ? apparatus.fallMs + 150 : 0;
     if (!play) {
       order.forEach((jar, step) => { if (step < jars) apparatus.setJar(jar, true, false); });
       return;
@@ -284,7 +303,7 @@ export function mountApp(root: HTMLElement): void {
             pulse(110);
           }
         });
-      }, step * STEP_MS));
+      }, delay + step * STEP_MS));
     }
   }
 
@@ -329,9 +348,14 @@ export function mountApp(root: HTMLElement): void {
         if (i >= open && i + pendingWindow.hours <= f.times.length) [state.start, state.end] = [i, i + pendingWindow.hours];
         else [state.start, state.end] = defaultWindow(f.times, f.utcOffsetSeconds, now);
         pendingWindow = null;
+      } else if (keepWindow && findLocal(f, keepWindow, now, open)) {
+        [state.start, state.end] = findLocal(f, keepWindow, now, open)!;
       } else if (!prev || prev.times[0] !== f.times[0] || state.end > f.times.length || state.end <= state.start || state.start < open) {
-        [state.start, state.end] = defaultWindow(f.times, f.utcOffsetSeconds, now);
+        const wet = wettestWindow(f.runs, f.times, now, state.mm);
+        autoWindow = wet !== null;
+        [state.start, state.end] = wet ?? defaultWindow(f.times, f.utcOffsetSeconds, now);
       }
+      keepWindow = null;
       dryHint.replaceChildren();
       timeline.render(f, state.start, state.end, open, now);
       update(true);
@@ -352,6 +376,12 @@ export function mountApp(root: HTMLElement): void {
   }
 
   function choosePlace(p: Place) {
+    const f = state.forecast;
+    if (f && state.end > state.start && !autoWindow) {
+      const now = Date.now() / 1000;
+      const a = localParts(hourStart(f.times, state.start), f.utcOffsetSeconds);
+      keepWindow = { day: a.dayKey - localParts(now, f.utcOffsetSeconds).dayKey, hour: a.hour, hours: state.end - state.start };
+    }
     state.place = p;
     state.forecast = null;
     results.replaceChildren();
@@ -363,6 +393,15 @@ export function mountApp(root: HTMLElement): void {
     if (state.model.id === id) return;
     state.model = modelById(id);
     void load();
+  }
+
+  function findLocal(f: Forecast, w: { day: number; hour: number; hours: number }, now: number, open: number): [number, number] | null {
+    const today = localParts(now, f.utcOffsetSeconds).dayKey;
+    for (let i = open; i + w.hours <= f.times.length; i++) {
+      const p = localParts(hourStart(f.times, i), f.utcOffsetSeconds);
+      if (p.dayKey - today === w.day && p.hour === w.hour) return [i, i + w.hours];
+    }
+    return null;
   }
 
   async function runSearch() {

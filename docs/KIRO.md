@@ -42,7 +42,7 @@ rounding never hides a juror.
 
 | Hook | Trigger | Action |
 |---|---|---|
-| `jury-property-tests` | PostFileSave on `src/jury/**` | `vitest --run src/jury` |
+| `jury-property-tests` | PostFileSave on `src/jury/**` or `src/leech/**` | `vitest --run src/jury src/leech` |
 | `ui-no-bare-percent` | PostFileSave on `src/ui/**` | `scripts/lint-percent.mjs` fails on any `%` |
 | `stop-full-check` | Stop | `npm run check && npm run test:e2e`; a failure keeps the agent working |
 
@@ -62,7 +62,7 @@ a modulo in a random seed. Neither was user-facing, but the rule is strict, so b
 
 ## 5. Agent-driven browser testing
 
-In round 2 the agent wrote 25 Playwright tests. They run against a fixture forecast and a frozen
+In rounds 2 and 3 the agent wrote 30 Playwright tests. They run against a fixture forecast and a frozen
 clock, so every expected count can be worked out by hand. Testing (live probes and browser tests)
 found these problems:
 
@@ -75,7 +75,33 @@ found these problems:
    It now says so and offers wetter places.
 5. **Strike counting.** Counting `navigator.vibrate` calls confirmed one pulse per jar, and none when muted or stale. It also showed that the opening sequence keeps striking for about 6 s after load, so the tests wait for it to finish.
 
-## 6. Research done through Kiro
+## 6. Round 3: an independent judge, then fixes
+
+A separate Kiro sub-agent, with a clean context and instructions not to edit the repo, judged the
+build against the Kiroween criteria. It drove Chrome, took desktop and phone screenshots, and
+returned a prioritised list. It scored the project 7.0/10. Each fix below has a browser test:
+
+| Finding | Fix | Test |
+|---|---|---|
+| "Ring the jury" only twitched the leeches; the climb was never seen with sound | Ring drops every leech, then replays the climb | `fills the right number of jars…` checks 0, then 11 climbed |
+| The default place was dry, so the first screen was silent | Opens on Whitby, where the device stood, picks the 4 hours the most runs flag, and says so | `with no settings the jury picks the wettest 4 hours…` |
+| The phone tried to vibrate before any tap (console error) | Pulses wait for user activation | opening climb gives 0 pulses; Ring gives 11 |
+| Arrow keys rang the bell on every press | Rings once after the keys settle | `holding an arrow key rings once…` (exactly 7 pulses) |
+| Changing place reset your hours | Keeps the window by local day and hour | `changing place keeps the hours you chose` |
+| An HTML error page leaked a raw `JSON.parse` error | Content-type check, readable message | `an HTML error page becomes a readable message` |
+| Model buttons had `role=radio` but no arrow keys | Roving tabindex and arrow keys | `arrow keys move between the two models` |
+| Old-style IM Fell figures made "5 mm" read like "3 mm" | Numbers set in EB Garamond lining figures | screenshots |
+| Phone grid cells were 10 px wide | 12 hours per row on phones (about 23 × 34 px) | `two taps on a phone pick the window` |
+| Hook `timeout` sat inside `action` | Moved to the hook level. A second sub-agent checked the official Kiro hook schema, which lists `hooks[].timeout` in seconds with a 60 s default | — |
+
+The fixes also tripped the percent lint once more: a `%` (modulo) in the timeline. Following the
+steering rule, that arithmetic moved to `src/jury/time.ts` (`isTickHour`).
+
+One test caught a problem in the harness rather than the app. Playwright's `page.evaluate`
+counts as a user gesture in Chrome, which hid the vibration bug. The fixture now reports activation
+only after a trusted pointer or key event.
+
+## 7. Research done through Kiro
 
 - Probed the Open-Meteo API: CORS, member counts, latency, metadata endpoint and publication lag.
 - Read the Open-Meteo licence for the exact attribution wording and placement.
