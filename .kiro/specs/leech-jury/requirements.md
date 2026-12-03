@@ -103,3 +103,9 @@ bell strikes and phone pulses.
 3. The system SHALL NOT call `navigator.vibrate` before the user has tapped or pressed a key.
 4. WHEN the user moves the window with arrow keys, the system SHALL ring once, after the keys settle.
 5. WHEN the user changes place, the system SHALL keep their window (same local day offset and hour).
+
+## R13. Horror atmosphere (added in round 4, for Kiroween)
+- Night theme is the default, with a Daylight toggle. Cobwebs, fog, bats and a rising intro show at night.
+- After a user-requested ring with 5 or more jars, thunder and lightning play. At 9 or more, a full storm.
+- Flashes stay within WCAG 2.3.1 (at most 2 per second, opacity at most 0.26). Effects can be switched off and are off for reduced motion.
+- Effects are decoration only and never state a forecast.

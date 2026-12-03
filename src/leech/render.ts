@@ -63,7 +63,14 @@ export function createLeech(style: LeechStyle): LeechView {
   sucker.setAttribute('class', 'leech-sucker');
   const sheen = document.createElementNS(NS, 'path');
   sheen.setAttribute('class', 'leech-sheen');
-  root.append(body, stripes, rings, sheen, sucker);
+  // Medicinal leeches have up to five pairs of eye spots on the first segments. Draw three.
+  const EYE_PAIRS = [{ k: SAMPLES - 2, r: 0.95 }, { k: SAMPLES - 3, r: 0.8 }, { k: SAMPLES - 4, r: 0.65 }];
+  const eyes = EYE_PAIRS.flatMap(() => [0, 1]).map((_, i) => {
+    const e = document.createElementNS(NS, 'circle');
+    e.setAttribute('class', `leech-eye eye-${i}`);
+    return e;
+  });
+  root.append(body, stripes, rings, sheen, sucker, ...eyes);
 
   const c: Pt[] = Array.from({ length: SAMPLES }, () => ({ x: 0, y: 0 }));
   let mid: Pt = { x: 0, y: 0 };
@@ -140,6 +147,14 @@ export function createLeech(style: LeechStyle): LeechView {
       sucker.setAttribute('cy', c[0].y.toFixed(2));
       sucker.setAttribute('rx', (widths[0] * 0.95).toFixed(2));
       sucker.setAttribute('ry', (widths[0] * 0.95).toFixed(2));
+      EYE_PAIRS.forEach((pair, n) => {
+        for (const side of [1, -1]) {
+          const e = eyes[n * 2 + (side === 1 ? 0 : 1)];
+          e.setAttribute('cx', (c[pair.k].x + normals[pair.k].x * widths[pair.k] * 0.46 * side).toFixed(2));
+          e.setAttribute('cy', (c[pair.k].y + normals[pair.k].y * widths[pair.k] * 0.46 * side).toFixed(2));
+          e.setAttribute('r', pair.r.toFixed(2));
+        }
+      });
     },
   };
 }

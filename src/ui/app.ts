@@ -5,8 +5,9 @@ import { isStale, runAgeHours, STALE_LIMIT_HOURS } from '../jury/stale';
 import { THRESHOLDS_MM, nearestStep, snapThreshold, weekIsDry } from '../jury/threshold';
 import { defaultWindow, firstOpenHour, formatRunTimeUtc, formatWindow, hourStart, localParts, wettestWindow } from '../jury/time';
 import { formatRain, type Unit } from '../jury/units';
+import { createAtmosphere } from '../fx/atmosphere';
 import { createApparatus } from './apparatus';
-import { canVibrate, pulse, strikeBell, unlockAudio } from './bell';
+import { canVibrate, pulse, rumble, strikeBell, unlockAudio } from './bell';
 import { createTimeline } from './timeline';
 import { createVotes } from './votes';
 
@@ -65,6 +66,10 @@ export function mountApp(root: HTMLElement): void {
 
   // ---------- elements ----------
   const apparatus = createApparatus();
+  const atmosphere = createAtmosphere();
+  document.body.append(atmosphere.root);
+  const themeBtn = tid(h('button', { type: 'button', className: 'small' }), 'theme-toggle');
+  const fxBtn = tid(h('button', { type: 'button', className: 'small' }), 'fx-toggle');
   const placeName = tid(h('span', { className: 'place-name' }), 'place-name');
   const gridNote = h('span', { className: 'grid-note' });
   const attribution = h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', textContent: 'Weather data by Open-Meteo.com' });
@@ -117,11 +122,11 @@ export function mountApp(root: HTMLElement): void {
 
   const timeline = createTimeline({
     onInput: (s, e) => { state.start = s; state.end = e; autoWindow = false; update(false); },
-    onCommit: (s, e) => { state.start = s; state.end = e; autoWindow = false; update(true); },
+    onCommit: (s, e) => { state.start = s; state.end = e; autoWindow = false; update(true, false, true); },
   });
   const votes = createVotes((mm, final) => {
     state.mm = snapThreshold(mm);
-    update(final);
+    update(final, false, final);
   });
 
   const how = h('details', { className: 'how' },
@@ -136,6 +141,7 @@ export function mountApp(root: HTMLElement): void {
 
   root.append(
     h('header', { className: 'masthead' },
+      h('div', { className: 'tools' }, fxBtn, themeBtn),
       h('p', { className: 'kicker', textContent: 'Whitby, 1851 \u00b7 twelve leeches, one bell' }),
       h('h1', { textContent: 'The Leech Jury' }),
       h('p', { className: 'sub', textContent: 'Merryweather\u2019s Tempest Prognosticator, refilled with today\u2019s ensemble weather runs.' }),
@@ -144,7 +150,7 @@ export function mountApp(root: HTMLElement): void {
       h('section', { className: 'stage-col' },
         h('div', { className: 'where' }, placeName, ' ', gridNote, h('br'), attribution),
         banner,
-        h('div', { className: 'stage' }, apparatus.svg),
+        h('div', { className: 'stage rising' }, apparatus.svg, h('div', { className: 'rise-caption', ariaHidden: 'true', textContent: 'Lost since 1851. Raised again.' })),
         verdictBox,
       ),
       h('section', { className: 'panel' },
@@ -170,6 +176,12 @@ export function mountApp(root: HTMLElement): void {
       ),
     ),
     mini,
+    h('aside', { className: 'epitaph' },
+      h('div', { className: 'cross', ariaHidden: 'true', textContent: '\u271D' }),
+      h('h2', { textContent: 'Here lay the Tempest Prognosticator' }),
+      h('p', { className: 'dates', textContent: 'Whitby, 1851' }),
+      h('p', { textContent: 'Twelve leeches, one bell, and a jury of philosophical councillors. The original is lost. A non-working replica from 1951 rests in Whitby Museum. This one was raised for Kiroween 2026.' }),
+    ),
     h('footer', {},
       h('p', { textContent: 'This counts model runs. It is not an official warning, it has no track record of its own, and each grid cell is roughly 25 km across, so it cannot resolve a single village. For warnings, follow your national weather service.' }),
       h('p', {},
@@ -191,10 +203,35 @@ export function mountApp(root: HTMLElement): void {
   document.addEventListener('keydown', onGesture, { capture: true });
 
   threshold.addEventListener('input', () => { state.mm = THRESHOLDS_MM[Number(threshold.value)]; update(false); });
-  threshold.addEventListener('change', () => { state.mm = THRESHOLDS_MM[Number(threshold.value)]; update(true); });
+  threshold.addEventListener('change', () => { state.mm = THRESHOLDS_MM[Number(threshold.value)]; update(true, false, true); });
   unitBtn.onclick = () => { state.unit = state.unit === 'mm' ? 'in' : 'mm'; update(false); };
   muteBtn.onclick = () => { state.muted = !state.muted; update(false); };
-  ringBtn.onclick = () => update(true, true);
+  ringBtn.onclick = () => update(true, true, true);
+
+  // Theme and effects. data-theme / data-fx are set before first paint by a script in index.html.
+  const de = document.documentElement;
+  const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+  function paintToggles() {
+    const night = de.dataset.theme !== 'day';
+    themeBtn.textContent = night ? 'Daylight' : 'Night';
+    themeBtn.title = night ? 'Switch to the parchment theme' : 'Back to the candle-lit crypt';
+    fxBtn.textContent = de.dataset.fx === 'off' ? 'Effects off' : 'Effects on';
+    fxBtn.title = 'Fog, ghost, spider, lightning and bats. Only in the night theme.';
+    fxBtn.hidden = !night;
+  }
+  themeBtn.onclick = () => {
+    de.dataset.theme = de.dataset.theme === 'day' ? 'night' : 'day';
+    store('leechjury.theme', de.dataset.theme);
+    paintToggles();
+  };
+  fxBtn.onclick = () => {
+    de.dataset.fx = de.dataset.fx === 'off' ? 'on' : 'off';
+    store('leechjury.fx', de.dataset.fx);
+    paintToggles();
+  };
+  de.dataset.theme ||= 'night';
+  de.dataset.fx ||= 'on';
+  paintToggles();
   shareBtn.onclick = async () => {
     const url = location.href;
     try {
@@ -220,7 +257,8 @@ export function mountApp(root: HTMLElement): void {
     apparatus.cancelPending();
   }
 
-  function update(ring: boolean, replay = false) {
+  /** ing plays the sequence. user means a person asked for it, which allows the storm. */
+  function update(ring: boolean, replay = false, user = false) {
     if (ring) windowHint.hidden = !autoWindow;
     const f = state.forecast;
     const mm = state.mm;
@@ -280,10 +318,10 @@ export function mountApp(root: HTMLElement): void {
     apparatus.svg.setAttribute('aria-label', `${jars} of ${JAR_COUNT} leeches have climbed: ${count.textContent} ${event.textContent}`);
     if (ring) live.textContent = `${count.textContent} ${event.textContent}`;
     syncUrl(f);
-    animate(jars, ring, ring && !stale && !state.muted, replay);
+    animate(jars, ring, ring && !stale && !state.muted, replay, user && ring && !stale);
   }
 
-  function animate(jars: number, play: boolean, sound: boolean, replay = false) {
+  function animate(jars: number, play: boolean, sound: boolean, replay = false, storm = false) {
     cancelSequence();
     const order = apparatus.fillOrder;
     // Replay: every leech drops to the floor first, then the jury climbs again.
@@ -301,6 +339,11 @@ export function mountApp(root: HTMLElement): void {
           if (sound) {
             strikeBell();
             pulse(110);
+          }
+          // The last strike of a user-asked sequence sets off the weather effects.
+          if (storm && step === jars - 1) {
+            const played = atmosphere.storm(jars);
+            if (played === 'storm' && sound) window.setTimeout(rumble, 380);
           }
         });
       }, delay + step * STEP_MS));
@@ -331,7 +374,7 @@ export function mountApp(root: HTMLElement): void {
     cancelSequence();
     root.classList.add('loading');
     errorBox.hidden = true;
-    count.textContent = 'Consulting the jury\u2026';
+    count.textContent = 'Raising the jury\u2026';
     event.textContent = '';
     jarsLine.textContent = '';
     provenance.textContent = '';

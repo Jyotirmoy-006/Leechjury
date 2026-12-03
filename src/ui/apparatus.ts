@@ -135,7 +135,7 @@ export function createApparatus(): Apparatus {
       `C${CX - 30},${BELL_Y - 20} ${CX - 25},${BELL_Y - 39} ${CX - 7},${BELL_Y - 41} Z`,
     fill: 'url(#hatch)', stroke: 'var(--ink)', 'stroke-width': 1.7,
   }, bell);
-  el('path', { d: `M${CX - 20},${BELL_Y - 24} C${CX - 18},${BELL_Y} ${CX - 16},${BELL_Y + 16} ${CX - 30},${BELL_Y + 29}`, stroke: 'var(--paper)', 'stroke-width': 3.5, fill: 'none', opacity: 0.85 }, bell);
+  el('path', { d: `M${CX - 20},${BELL_Y - 24} C${CX - 18},${BELL_Y} ${CX - 16},${BELL_Y + 16} ${CX - 30},${BELL_Y + 29}`, stroke: 'var(--hilite)', 'stroke-width': 3.5, fill: 'none', opacity: 0.85 }, bell);
   el('path', { d: `M${CX - 48},${BELL_Y + 34} Q${CX},${BELL_Y + 46} ${CX + 48},${BELL_Y + 34}`, stroke: 'var(--ink)', 'stroke-width': 1.7, fill: 'none' }, bell);
   // Canopy and finial.
   el('path', {
@@ -383,8 +383,8 @@ function drawJar(g: SVGGElement, i: number) {
   const bubbles = el('g', { class: 'bubbles' }, g);
   // Glass outline and highlights over the leech.
   el('path', { d: BODY, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.4, class: 'deco' }, g);
-  el('path', { d: 'M-22,-12 L-22,-74 C-22,-84 -16,-90 -12,-94', stroke: 'var(--paper)', 'stroke-width': 3, opacity: 0.75, fill: 'none', 'stroke-linecap': 'round', class: 'deco' }, g);
-  el('path', { d: 'M-3,-148 L-3,-122', stroke: 'var(--paper)', 'stroke-width': 1.5, opacity: 0.7, 'stroke-linecap': 'round', class: 'deco' }, g);
+  el('path', { d: 'M-22,-12 L-22,-74 C-22,-84 -16,-90 -12,-94', stroke: 'var(--hilite)', 'stroke-width': 3, opacity: 0.75, fill: 'none', 'stroke-linecap': 'round', class: 'deco' }, g);
+  el('path', { d: 'M-3,-148 L-3,-122', stroke: 'var(--hilite)', 'stroke-width': 1.5, opacity: 0.7, 'stroke-linecap': 'round', class: 'deco' }, g);
   // Brass collar and the cap with its whalebone trigger.
   el('rect', { x: -12, y: -122, width: 24, height: 7, rx: 1.5, fill: 'var(--brass)', stroke: 'var(--ink)', 'stroke-width': 1, class: 'deco' }, g);
   el('rect', { x: -8.5, y: TUBE_TOP - 5, width: 17, height: 5, rx: 1, fill: 'var(--brass)', stroke: 'var(--ink)', 'stroke-width': 1, class: 'deco' }, g);
