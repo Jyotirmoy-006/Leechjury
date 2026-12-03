@@ -64,35 +64,6 @@ export function strikeBell(pitchHz = 660): void {
   src.start(t0);
 }
 
-/** Distant thunder: brown noise through a falling low-pass, with a second, smaller roll. */
-export function rumble(): void {
-  if (!ctx || !master) return;
-  const dur = 3;
-  const t0 = ctx.currentTime + 0.02;
-  const len = Math.floor(ctx.sampleRate * dur);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < len; i++) {
-    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-    data[i] = last * 3.2;
-  }
-  const src = ctx.createBufferSource();
-  const lp = ctx.createBiquadFilter();
-  const g = ctx.createGain();
-  src.buffer = buf;
-  lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(420, t0);
-  lp.frequency.exponentialRampToValueAtTime(70, t0 + dur);
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(0.9, t0 + 0.18);
-  g.gain.exponentialRampToValueAtTime(0.3, t0 + 1.0);
-  g.gain.exponentialRampToValueAtTime(0.55, t0 + 1.25);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(lp).connect(g).connect(master);
-  src.start(t0);
-}
-
 export function audioReady(): boolean {
   return ctx !== null && ctx.state === 'running';
 }

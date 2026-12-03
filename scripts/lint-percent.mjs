@@ -1,18 +1,17 @@
-// Fails if any file under src/ui or src/fx contains a "%" character.
+// Fails if any file under src/ui contains a "%" character.
 // Rule from .kiro/steering/risk-communication.md: no bare percentages in user-facing text.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const roots = ['ui', 'fx'].map((d) => join(import.meta.dirname, '..', 'src', d));
+const root = join(import.meta.dirname, '..', 'src', 'ui');
 const files = [];
-function walk(dir) {
+(function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if (!/\.test\.ts$/.test(name)) files.push(p);
+    else files.push(p);
   }
-}
-roots.forEach(walk);
+})(root);
 
 const hits = [];
 for (const file of files) {
@@ -24,7 +23,7 @@ for (const file of files) {
 }
 
 if (hits.length) {
-  console.error('Bare "%" found in src/ui or src/fx (show "k of N runs" instead):\n' + hits.join('\n'));
+  console.error('Bare "%" found in src/ui (show "k of N runs" instead):\n' + hits.join('\n'));
   process.exit(1);
 }
-console.log(`lint-percent: ${files.length} files in src/ui and src/fx, no "%" found.`);
+console.log(`lint-percent: ${files.length} files in src/ui, no "%" found.`);

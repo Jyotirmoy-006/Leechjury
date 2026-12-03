@@ -44,7 +44,7 @@ their tubes, the bell strikes once per jar, and an Android phone buzzes with eac
 npm install
 npm run dev          # http://localhost:5173 (also on your LAN)
 npm run check        # percent lint + unit/property tests + production build
-npm run test:e2e     # 43 browser tests against a mocked API (uses your installed Chrome)
+npm run test:e2e     # 30 browser tests against a mocked API (uses your installed Chrome)
 ```
 
 Sound needs one tap first (browser rule). Vibration needs Android Chrome over HTTPS, so test on the live site.
@@ -62,9 +62,9 @@ and the whole check plus browser tests before the agent stops.
 
 ## Tests
 
-- **33 unit and property tests** (Vitest + fast-check) over counting, jar rounding, thresholds, units,
+- **24 unit and property tests** (Vitest + fast-check) over counting, jar rounding, thresholds, units,
   staleness, parsing and the leech gait. Each property runs 100 random cases.
-- **43 browser tests** (Playwright) with a fixture forecast, so every expected count can be worked out by hand.
+- **30 browser tests** (Playwright) with a fixture forecast, so every expected count can be worked out by hand.
 
 ## Data and licences
 

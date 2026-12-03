@@ -14,15 +14,6 @@
   --brass: #b58d3d;
   --glow: #ffe8a3;
   --radius: 6px;
-  --hilite: #f1e7d0;
-  --on-ink: #f1e7d0;
-  --ring-bg: #2b1d12;
-  --ring-fg: #f1e7d0;
-  --field: rgba(255, 255, 255, 0.55);
-  --field-soft: rgba(255, 255, 255, 0.25);
-  --cell: rgba(255, 255, 255, 0.42);
-  --card-inset: rgba(255, 255, 255, 0.6);
-  --eye: #1a1208;
   /* IM Fell has old-style figures (a 5 reads as a 3). Numbers that matter use EB Garamond lining figures. */
   --num-font: 'EB Garamond', Georgia, serif;
   color-scheme: light;
@@ -116,12 +107,12 @@ button.link {
 .seg { display: flex; border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; }
 .seg button { flex: 1; border: none; border-radius: 0; background: transparent; }
 .seg button + button { border-left: 1px solid var(--ink); }
-.seg button[aria-checked='true'] { background: var(--ink); color: var(--on-ink); }
+.seg button[aria-checked='true'] { background: var(--ink); color: var(--paper); }
 
 .search { display: flex; gap: 6px; }
 .search input {
   flex: 1; min-width: 0;
-  background: var(--field);
+  background: rgba(255, 255, 255, 0.55);
   border: 1px solid var(--ink);
   border-radius: 4px;
   padding: 6px 10px;
@@ -145,7 +136,7 @@ button.link {
   border: 1px solid rgba(43, 29, 18, 0.35);
   border-radius: var(--radius);
   padding: 12px 14px;
-  box-shadow: 0 1px 0 var(--card-inset) inset, 0 2px 8px rgba(60, 40, 20, 0.07);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 2px 8px rgba(60, 40, 20, 0.07);
 }
 
 .where { font-size: 0.95rem; text-align: center; }
@@ -179,7 +170,6 @@ button.link {
 .leech-body { fill: var(--leech); stroke: var(--ink); stroke-width: 0.7; stroke-linejoin: round; }
 .leech-stripes { fill: none; stroke: var(--stripe); stroke-width: 1.1; opacity: 0.85; stroke-linecap: round; stroke-linejoin: round; }
 .leech-rings { fill: none; stroke: #16100a; stroke-width: 0.45; opacity: 0.55; }
-.leech-eye { fill: var(--eye); }
 .leech-sheen { fill: none; stroke: rgba(255, 245, 210, 0.45); stroke-width: 0.9; stroke-linecap: round; }
 .leech-sucker { fill: var(--leech-belly); stroke: var(--ink); stroke-width: 0.6; }
 .bubble { fill: rgba(255, 255, 255, 0.55); stroke: rgba(43, 29, 18, 0.5); stroke-width: 0.5; }
@@ -216,7 +206,7 @@ button.link {
 }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 10px 0 6px; }
 .ring {
-  background: var(--ring-bg); color: var(--ring-fg);
+  background: var(--ink); color: var(--paper);
   font-family: 'IM Fell English SC', serif; font-size: 1.15rem; letter-spacing: 0.04em;
   padding: 8px 22px; min-height: 48px;
   box-shadow: 0 2px 0 #000;
@@ -231,7 +221,7 @@ input[type='range'] { width: 100%; accent-color: var(--rust); height: 36px; }
 .votes-box { position: relative; }
 .votes-chart {
   width: 100%; height: 130px; display: block; touch-action: none; cursor: ns-resize;
-  border-bottom: 1px solid var(--ink); background: var(--field-soft);
+  border-bottom: 1px solid var(--ink); background: rgba(255, 255, 255, 0.25);
 }
 .votes-chart rect.no { fill: rgba(43, 29, 18, 0.28); }
 .votes-chart rect.yes { fill: var(--rust); }
@@ -254,8 +244,8 @@ input[type='range'] { width: 100%; accent-color: var(--rust); height: 36px; }
 .hours { position: relative; display: grid; grid-template-columns: repeat(var(--per-row, 24), 1fr); gap: 1px; }
 .cell {
   position: relative; height: 32px;
-  background: var(--cell);
-  border-bottom: 1px solid var(--ink-soft);
+  background: rgba(255, 255, 255, 0.42);
+  border-bottom: 1px solid rgba(43, 29, 18, 0.45);
   cursor: pointer;
 }
 .cell.tick { box-shadow: inset 1px 0 0 var(--ink-soft); }
@@ -306,7 +296,7 @@ footer {
   position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex; align-items: center; gap: 10px;
-  background: var(--ring-bg); color: var(--ring-fg);
+  background: var(--ink); color: var(--paper);
   border-radius: 999px; padding: 6px 16px; min-height: 44px;
   font-family: var(--num-font); font-weight: 600; font-variant-numeric: lining-nums; font-size: 1rem;
   white-space: nowrap;
@@ -314,167 +304,8 @@ footer {
 }
 .mini-verdict[hidden] { display: none; }
 .mini-jars { display: inline-flex; gap: 3px; }
-.mini-jars i { width: 7px; height: 12px; border: 1px solid var(--ring-fg); border-radius: 2px 2px 3px 3px; }
+.mini-jars i { width: 7px; height: 12px; border: 1px solid var(--paper); border-radius: 2px 2px 3px 3px; }
 .mini-jars i { opacity: 0.45; }
 .mini-jars i.on { background: var(--stripe); opacity: 1; }
 @media (max-width: 979px) { #app { padding-bottom: 84px; } }
 @media (min-width: 980px) { .mini-verdict { display: none !important; } }
-
-/* =====================================================================================
-   NIGHT: the default. A candle-lit crypt. Daylight (data-theme="day") keeps the parchment above.
-   Effects switch off with data-fx="off" or prefers-reduced-motion.
-   ===================================================================================== */
-html[data-theme='night'] {
-  --paper: #14100d;
-  --paper-deep: #2b2119;
-  --card: rgba(31, 24, 19, 0.8);
-  --ink: #eadfc6;
-  --ink-soft: #b9a98c;
-  --rust: #f07456;
-  --rust-soft: rgba(240, 116, 86, 0.16);
-  --glass: rgba(150, 185, 175, 0.15);
-  --water: rgba(70, 150, 130, 0.4);
-  --leech: #6f6c3a;
-  --leech-belly: #a08a44;
-  --stripe: #ff8a3c;
-  --brass: #c9a04a;
-  --glow: #ffc56b;
-  --hilite: rgba(255, 244, 214, 0.5);
-  --on-ink: #14100d;
-  --ring-bg: #8f1d14;
-  --ring-fg: #fbeedd;
-  --field: rgba(255, 255, 255, 0.07);
-  --field-soft: rgba(255, 255, 255, 0.04);
-  --cell: rgba(255, 255, 255, 0.05);
-  --card-inset: rgba(255, 255, 255, 0.05);
-  --eye: #ff5a36;
-  color-scheme: dark;
-}
-html[data-theme='night'] body {
-  background-image:
-    radial-gradient(ellipse at 50% -12%, rgba(120, 150, 200, 0.2), transparent 55%),
-    radial-gradient(ellipse at 50% 118%, rgba(140, 35, 22, 0.28), transparent 60%);
-}
-html[data-theme='night'] h1 { text-shadow: 0 0 22px rgba(255, 197, 107, 0.28); }
-html[data-theme='night'] button:hover { background: #3a2d22; }
-html[data-theme='night'] .ring { box-shadow: 0 0 0 1px #d9442f inset, 0 0 18px rgba(217, 68, 47, 0.45); }
-html[data-theme='night'] .ring:hover { background: #a82419; }
-html[data-theme='night'] .seg button[aria-checked='true'] { background: var(--ink); color: var(--on-ink); }
-html[data-theme='night'] .apparatus pattern line { stroke-opacity: 0.55; }
-html[data-theme='night'] .apparatus { filter: drop-shadow(0 0 18px rgba(255, 190, 110, 0.1)); }
-html[data-theme='night'] .leech-body { stroke: #1a1208; stroke-width: 0.9; }
-html[data-theme='night'] .leech-rings { stroke: #0c0905; opacity: 0.7; }
-html[data-theme='night'] .jar .water { stroke: rgba(160, 230, 210, 0.5); }
-html[data-theme='night'] .cell span {
-  background: repeating-linear-gradient(135deg, rgba(234, 223, 198, 0.55) 0 1px, transparent 1px 3px), rgba(234, 223, 198, 0.16);
-}
-html[data-theme='night'] .cell.sel { background: rgba(240, 116, 86, 0.28); }
-html[data-theme='night'] .cell.sel span {
-  background: repeating-linear-gradient(135deg, rgba(240, 116, 86, 0.9) 0 1px, transparent 1px 3px), rgba(240, 116, 86, 0.3);
-}
-html[data-theme='night'] .votes-chart rect.no { fill: rgba(234, 223, 198, 0.3); }
-html[data-theme='night'] .dry-hint { border-color: var(--ink-soft); }
-
-/* ---------- tools row ---------- */
-.tools { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 4px; }
-
-/* ---------- atmosphere layers (decoration only) ---------- */
-/* The wrapper makes no box; every layer is fixed on its own. Back layers sit under the page, the sky above it. */
-.atmos { display: contents; }
-.atmos > * { display: none; position: fixed; pointer-events: none; z-index: 0; }
-html[data-theme='night']:not([data-fx='off']) .atmos > * { display: block; }
-#app { position: relative; z-index: 1; }
-.mini-verdict { z-index: 10; }
-
-.fog {
-  left: -40vw; width: 180vw; height: 46vh; bottom: -8vh; will-change: transform;
-  background:
-    radial-gradient(ellipse at 22% 62%, rgba(185, 205, 195, 0.16), transparent 58%),
-    radial-gradient(ellipse at 66% 45%, rgba(185, 205, 195, 0.12), transparent 52%),
-    radial-gradient(ellipse at 90% 70%, rgba(185, 205, 195, 0.1), transparent 50%);
-  animation: fog-drift 70s ease-in-out infinite alternate;
-}
-.fog-b { bottom: 12vh; height: 36vh; opacity: 0.7; animation-duration: 95s; animation-direction: alternate-reverse; }
-@keyframes fog-drift { from { transform: translateX(0); } to { transform: translateX(22vw); } }
-
-.vignette {
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(4, 2, 1, 0.62) 100%);
-  animation: candle 5.5s steps(1, end) infinite;
-}
-@keyframes candle {
-  0% { opacity: 1; } 8% { opacity: 0.93; } 15% { opacity: 1; } 31% { opacity: 0.9; } 38% { opacity: 0.97; }
-  52% { opacity: 1; } 67% { opacity: 0.92; } 74% { opacity: 1; } 88% { opacity: 0.95; } 100% { opacity: 1; }
-}
-
-.web { top: 0; width: clamp(90px, 14vw, 190px); height: auto; color: rgba(234, 223, 198, 0.28); }
-.web-left { left: 0; }
-.web-right { right: 0; transform: scaleX(-1); }
-
-.spider { top: 0; left: clamp(70px, 11vw, 160px); width: 26px; color: #0a0705; transform-origin: top center; animation: dangle 9s ease-in-out infinite; }
-.spider .thread { width: 1px; height: 42px; margin: 0 auto; background: rgba(234, 223, 198, 0.4); }
-.spider-body { width: 26px; height: auto; display: block; filter: drop-shadow(0 0 1px rgba(234, 223, 198, 0.55)); }
-@keyframes dangle { 0%, 100% { transform: translateY(-26px); } 50% { transform: translateY(20px); } }
-
-.ghost { top: 22vh; left: 0; width: 64px; color: rgba(225, 236, 228, 0.9); opacity: 0; animation: ghost-drift 80s linear 12s infinite; }
-.ghost-svg { width: 100%; height: auto; display: block; }
-@keyframes ghost-drift {
-  0% { transform: translate(-12vw, 8vh) rotate(-4deg); opacity: 0; }
-  4% { opacity: 0.2; }
-  25% { transform: translate(24vw, -4vh) rotate(5deg); }
-  50% { transform: translate(56vw, 10vh) rotate(-5deg); }
-  75% { transform: translate(86vw, -2vh) rotate(4deg); opacity: 0.2; }
-  80%, 100% { transform: translate(112vw, 6vh) rotate(0); opacity: 0; }
-}
-
-.flash { inset: 0; z-index: 20; background: #cfdcff; opacity: 0; }
-.bolt { inset: 0; z-index: 20; width: 100vw; height: 100vh; opacity: 0; }
-.bolt-glow { stroke: rgba(170, 195, 255, 0.55); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; filter: blur(3px); }
-.bolt-core { stroke: #f4f8ff; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.bats { inset: 0; z-index: 20; }
-.bat { position: absolute; left: 0; top: 0; width: 44px; color: #07050a; opacity: 0; will-change: transform; }
-.bat-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 2px rgba(200, 215, 255, 0.5)); }
-.bat-wing { transform-box: fill-box; transform-origin: 50% 80%; animation: flap 0.22s ease-in-out infinite alternate; }
-.wing-r { transform-origin: 0 80%; }
-.wing-l { transform-origin: 100% 80%; }
-@keyframes flap { from { transform: scaleY(1) rotate(0deg); } to { transform: scaleY(0.45) rotate(6deg); } }
-
-/* ---------- glowing eyes ---------- */
-html[data-theme='night'] .leech-eye { filter: drop-shadow(0 0 1.6px #ff5a36); opacity: 0.85; }
-html[data-theme='night'] .jar.climbed .leech-eye { opacity: 1; filter: drop-shadow(0 0 3px #ff3b1f); }
-html[data-theme='night']:not([data-fx='off']) .leech-eye { animation: eye-glow 3.4s ease-in-out infinite; }
-html[data-theme='night']:not([data-fx='off']) .jar:nth-child(odd) .leech-eye { animation-delay: -1.7s; }
-@keyframes eye-glow { 0%, 100% { opacity: 0.55; } 45% { opacity: 1; } 50% { opacity: 0.3; } 55% { opacity: 1; } }
-
-/* ---------- resurrection: the machine rises out of the dark ---------- */
-.stage { position: relative; }
-.rise-caption {
-  display: none; position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; pointer-events: none;
-  font-family: 'IM Fell English SC', serif; letter-spacing: 0.14em; font-size: 1.3rem; color: var(--ink);
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.95), 0 0 18px rgba(240, 116, 86, 0.85);
-}
-html[data-theme='night']:not([data-fx='off']) .rise-caption { display: block; animation: caption 4.6s ease-out forwards; }
-html[data-theme='night']:not([data-fx='off']) .stage.rising .apparatus { animation: rise 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes rise {
-  0% { opacity: 0; transform: translateY(34px) scale(0.97); filter: blur(7px) saturate(0) brightness(0.5); }
-  60% { opacity: 1; filter: blur(0) saturate(0.6) brightness(0.9); }
-  100% { opacity: 1; transform: none; filter: none; }
-}
-@keyframes caption { 0% { opacity: 0; } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-
-/* ---------- epitaph ---------- */
-.epitaph {
-  max-width: 28em; margin: 26px auto 0; padding: 22px 22px 14px; text-align: center;
-  border: 2px solid var(--ink-soft); border-bottom: none; border-radius: 120px 120px 0 0;
-  background: var(--card);
-  box-shadow: 0 -2px 18px rgba(0, 0, 0, 0.18);
-}
-.epitaph .cross { font-size: 1.5rem; line-height: 1; color: var(--ink-soft); }
-.epitaph h2 { margin: 4px 0; font-size: 1.15rem; }
-.epitaph p { margin: 4px 0; font-size: 0.92rem; color: var(--ink-soft); }
-.epitaph .dates { font-family: 'IM Fell English SC', serif; letter-spacing: 0.1em; color: var(--ink); }
-
-@media (prefers-reduced-motion: reduce) {
-  .fog, .vignette, .spider, .ghost, .leech-eye, .bat-wing, .rise-caption, .stage.rising .apparatus { animation: none !important; }
-  .ghost, .rise-caption, .bats { display: none !important; }
-}

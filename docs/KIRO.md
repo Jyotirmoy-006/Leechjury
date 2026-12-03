@@ -107,7 +107,3 @@ only after a trusted pointer or key event.
 - Read the Open-Meteo licence for the exact attribution wording and placement.
 - Read the Tempest Prognosticator history (12 pint bottles, whalebone triggers, Indian-temple
   styling) and leech locomotion studies, which shaped the art and the crawl.
-
-## Round 4: horror for Kiroween
-
-The storm schedule in src/fx/storm.ts is pure, so property tests check the WCAG 2.3.1 flash limit (at most 2 flashes per second, opacity at most 0.26). steering/horror.md records the rules. The percent lint now covers src/fx, and it caught a modulo operation again.
